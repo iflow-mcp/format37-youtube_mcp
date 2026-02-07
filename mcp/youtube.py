@@ -495,16 +495,23 @@ app.mount("/", asgi_sse_wrapper(mcp.sse_app()))
 
 def main():
     """
-    Main function to run the uvicorn server
+    Main function to run the MCP server
+    Supports both stdio and SSE protocols via TRANSPORT environment variable
     """
-    PORT = int(os.getenv("PORT", "5000"))
-    uvicorn.run(
-        app,  # Pass the app instance directly
-        host="0.0.0.0",
-        port=PORT,
-        log_level="info"
-        # reload=reload_enabled # Consider making this configurable via ENV for development
-    )
+    transport = os.getenv("TRANSPORT", "stdio").lower()
+    
+    if transport == "sse":
+        # Run with SSE protocol
+        PORT = int(os.getenv("PORT", "5000"))
+        uvicorn.run(
+            app,  # Pass the app instance directly
+            host="0.0.0.0",
+            port=PORT,
+            log_level="info"
+        )
+    else:
+        # Run with stdio protocol (default)
+        mcp.run()
 
 if __name__ == "__main__":
     main()
